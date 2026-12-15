@@ -1,3 +1,4 @@
+import {applyAtoqMaterials} from './AtoqMaterials.js?v=1900';
 export function createAtoqView({T,scene,mat,ball,cyl,box,mesh,gold,red,dark}){
 const hero=new T.Group();scene.add(hero);const body=new T.Group();hero.add(body);body.position.y=.88;
 const cloth=new T.MeshStandardMaterial({color:0xe8d5ad,roughness:.92}),skin2=new T.MeshStandardMaterial({color:0xc58d62,roughness:.78}),hair2=mat(0x29211e),leather=mat(0x65422e);
@@ -54,6 +55,7 @@ for(let side of [-1,1]){
  for(let k=0;k<3;k++)box(.095,.012,.018,gold,0,-.09-k*.045,.105,fore);
 }
 for(let i=0;i<16;i++){let a=i*Math.PI/8;let trim=box(.042,.035,.018,i%2?wovenRed:gold,Math.sin(a)*.326,-.055,Math.cos(a)*.326,body);trim.rotation.y=a;}
+applyAtoqMaterials(T,{cloth,skin:skin2,leather,hair:hair2,bronze:bronzeDetail});
 const eyeRest=facialEyes.map(group=>group.map(o=>o.scale.y));
 function animateFace(time,attacking){const cycle=time%4.7;const blink=cycle<.15?Math.sin(cycle/.15*Math.PI):0;facialEyes.forEach((group,i)=>group.forEach((o,k)=>{o.scale.y=eyeRest[i][k]*(1-.94*blink)*(attacking?.83:1)}));}
 return {hero,body,skin2,hair2,ell,head,cape,cp,limb,legs,arms,animateFace};
