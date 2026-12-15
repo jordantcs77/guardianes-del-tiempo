@@ -19,5 +19,14 @@ for(let side of [-1,1]){let a=arms[side===-1?0:1][0],b=arms[side===-1?0:1][1];le
 for(let k=0;k<7;k++){let o=box(.052,.052,.022,k%2?gold:wovenRed,(k-3)*.065,.26,.205,body);o.rotation.z=Math.PI/4}
 for(let side of [-1,1]){let panel=box(.10,.24,.035,wovenRed,side*.19,.04,.22,body);panel.rotation.z=side*.12;for(let k=0;k<3;k++)box(.075,.018,.012,gold,side*.19,.10-k*.06,.245,body)}
 
+// Sculpted facial planes and textile detailing.
+const cheekMat=mat(0xb67d54),hairRidge=mat(0x392b24);
+for(const side of [-1,1]){
+ let cheek=ell(.067,.085,.028,cheekMat,side*.125,-.065,.177,head);cheek.rotation.z=side*.28;
+ let jaw=ell(.055,.09,.045,skin2,side*.125,-.145,.13,head);jaw.rotation.z=-side*.28;
+ for(let k=0;k<5;k++){let lock=ell(.025,.115,.032,hairRidge,side*(.17+k*.011),.11-k*.024,-.08,head);lock.rotation.z=side*.24;}
+ let fore=arms[side<0?0:1][1];for(let k=0;k<4;k++)ell(.018,.043,.021,skin2,(k-1.5)*.031,-.29,.035,fore);
+}
+for(let k=0;k<9;k++){let stitch=box(.018,.018,.014,gold,(k-4)*.055,.48,.174,body);stitch.rotation.z=Math.PI/4;}
 return {hero,body,skin2,hair2,ell,head,cape,cp,limb,legs,arms};
 }
