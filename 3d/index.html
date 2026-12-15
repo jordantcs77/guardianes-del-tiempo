@@ -2,5 +2,5 @@
 const report=e=>{let p=document.getElementById('startup-error');if(!p){p=document.createElement('div');p.id='startup-error';p.style.cssText='position:fixed;top:32%;left:5%;width:90%;padding:16px;background:#522;color:white;z-index:9999;overflow-wrap:anywhere';document.body.append(p)}p.textContent='Error 3D: '+(e?.stack||e?.message||String(e));};
 window.addEventListener('error',e=>report(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>report(e.reason));
-import('./core/Game.js?v=1970').catch(report);
+if(new URLSearchParams(location.search).has('model')) import('./core/Showcase.js?v=1980').then(m=>m.startShowcase()).catch(report);else import('./core/Game.js?v=1970').catch(report);
 </script></html>
