@@ -3,11 +3,29 @@ const hero=new T.Group();scene.add(hero);const body=new T.Group();hero.add(body)
 const cloth=new T.MeshStandardMaterial({color:0xe8d5ad,roughness:.92}),skin2=new T.MeshStandardMaterial({color:0xc58d62,roughness:.78}),hair2=mat(0x29211e),leather=mat(0x65422e);
 function ell(rx,ry,rz,m,x,y,z,p){let o=ball(1,m,x,y,z,p);o.scale.set(rx,ry,rz);return o}
 ell(.265,.36,.175,cloth,0,.36,0,body);cyl(.23,.29,.28,cloth,0,.19,0,body,24);cyl(.31,.39,.23,cloth,0,.05,0,body,24);cyl(.325,.325,.12,leather,0,.16,0,body,24);box(.14,.12,.045,gold,0,.16,.33,body);
-cyl(.105,.13,.17,skin2,0,.69,0,body);const head=new T.Group();head.position.set(0,.94,0);body.add(head);ell(.225,.275,.215,skin2,0,0,0,head);ell(.19,.15,.19,skin2,0,-.14,.035,head);ell(.255,.19,.24,hair2,0,.14,-.035,head);ell(.23,.23,.105,hair2,0,.02,-.15,head);
-for(let i=0;i<7;i++){let x=(i-3)*.064;let o=ell(.075,.17,.09,hair2,x,.20+Math.cos(i)*.025,-.06,head);o.rotation.x=-.55;o.rotation.z=-.35}
-for(let sign of [-1,1]){ell(.055,.085,.045,skin2,sign*.24,-.025,0,head);ell(.048,.027,.018,dark,sign*.09,.015,.211,head);ell(.018,.019,.012,hair2,sign*.09,.015,.229,head);let brow=box(.09,.022,.018,hair2,sign*.09,.065,.211,head);brow.rotation.z=sign*.12}
-ell(.045,.065,.045,skin2,0,-.055,.225,head);ell(.065,.009,.012,leather,0,-.145,.196,head);cyl(.251,.25,.055,red,0,.115,0,head,32);box(.075,.045,.025,gold,0,.115,.25,head);
-head.scale.set(.82,.94,.85);const hairHighlight=mat(0x423027),eyeWhite=mat(0xe5d6ba),iris=mat(0x543722);for(let side of [-1,1]){ell(.038,.018,.012,eyeWhite,side*.09,.015,.228,head);ell(.018,.018,.012,iris,side*.09,.015,.239,head);ell(.008,.008,.006,hair2,side*.09,.015,.249,head);ell(.004,.004,.003,eyeWhite,side*.09-.005,.022,.255,head);let lock=ell(.065,.19,.075,hair2,side*.19,.035,.045,head);lock.rotation.z=side*.16;ell(.025,.04,.018,skin2,side*.25,-.03,.023,head)}for(let i=0;i<9;i++){let a=(i-4)*.15;let lock=ell(.045,.14,.045,i%3===0?hairHighlight:hair2,Math.sin(a)*.23,.22+Math.cos(a)*.035,.08,head);lock.rotation.z=-.42+a*.35}for(let i=0;i<9;i++){let a=(i-4)*.23;let o=box(.025,.025,.012,gold,Math.sin(a)*.252,.115,Math.cos(a)*.252,head);o.rotation.y=a;o.rotation.z=Math.PI/4}const textileCanvas=document.createElement('canvas');textileCanvas.width=128;textileCanvas.height=256;const tc=textileCanvas.getContext('2d');tc.fillStyle='#f2e1bd';tc.fillRect(0,0,128,256);for(let y=0;y<256;y+=4){tc.fillStyle=y%8?'#e5d1aa':'#f6e9cc';tc.fillRect(0,y,128,1)}const textile=new T.CanvasTexture(textileCanvas);cloth.map=textile;cloth.needsUpdate=true;for(let side of [-1,1]){let strap=box(.045,.46,.025,leather,side*.12,.39,.19,body);strap.rotation.z=side*.37}for(let i=0;i<9;i++){let a=(i-4)*.24;let o=box(.035,.04,.018,gold,Math.sin(a)*.326,.16,Math.cos(a)*.326,body);o.rotation.y=a;o.rotation.z=Math.PI/4}const cape=new T.Group();cape.position.set(0,.64,-.23);body.add(cape);
+cyl(.105,.13,.17,skin2,0,.69,0,body);const head=new T.Group();head.position.set(0,.94,0);body.add(head);// Continuous sculpted head surface, with integrated cheek and jaw contours.
+const faceGeo=new T.SphereGeometry(1,48,32),fp=faceGeo.attributes.position;
+for(let i=0;i<fp.count;i++){let x=fp.getX(i),y=fp.getY(i),z=fp.getZ(i);let jaw=y<0?1+.26*y:1;let cheek=1+.055*Math.exp(-Math.pow((y+.12)*5,2));let front=Math.max(0,z);let eyeDip=.019*Math.exp(-Math.pow((Math.abs(x)-.43)*5,2)-Math.pow((y-.13)*8,2))*front;fp.setXYZ(i,x*.218*jaw*cheek,y*.286,z*.193-eyeDip);}
+faceGeo.computeVertexNormals();mesh(faceGeo,skin2,0,0,0,head);
+const hairHighlight=mat(0x392b24),eyeWhite=mat(0xe1d3bf),iris=mat(0x513523),lip=mat(0x925c48),lid=mat(0xa56e50);
+ell(.223,.155,.204,hair2,0,.151,-.023,head);ell(.204,.207,.095,hair2,0,.045,-.14,head);
+for(let side of [-1,1]){
+ ell(.036,.066,.035,skin2,side*.209,-.035,-.005,head);
+ ell(.018,.036,.015,lid,side*.229,-.035,.011,head);
+ let eye=ell(.043,.015,.012,eyeWhite,side*.083,.035,.176,head);eye.rotation.z=side*.10;
+ ell(.015,.015,.009,iris,side*.083,.035,.186,head);ell(.007,.011,.005,hair2,side*.083,.035,.194,head);
+ ell(.003,.003,.002,eyeWhite,side*.083-.004,.040,.199,head);
+ let upper=ell(.046,.007,.012,hair2,side*.083,.047,.178,head);upper.rotation.z=side*.10;
+ let brow=ell(.048,.009,.014,hair2,side*.083,.083,.178,head);brow.rotation.z=side*.13;
+ let lock=ell(.038,.126,.051,hair2,side*.183,.079,.012,head);lock.rotation.z=side*.15;
+}
+ell(.024,.075,.031,skin2,0,-.017,.182,head);ell(.035,.029,.037,skin2,0,-.069,.205,head);
+for(let side of [-1,1])ell(.014,.013,.018,skin2,side*.023,-.075,.201,head);
+ell(.045,.007,.009,lip,0,-.133,.167,head);ell(.034,.009,.009,skin2,0,-.145,.166,head);
+for(let i=0;i<8;i++){let u=(i-3.5)/4;let lock=ell(.043,.10,.055,i%3===0?hairHighlight:hair2,u*.17,.213-Math.abs(u)*.035,.085,head);lock.rotation.z=-.65;lock.rotation.x=-.35;}
+cyl(.223,.222,.038,red,0,.122,0,head,32);box(.056,.036,.018,gold,0,.122,.224,head);
+head.scale.set(.86,.98,.90);
+const textileCanvas=document.createElement('canvas');textileCanvas.width=128;textileCanvas.height=256;const tc=textileCanvas.getContext('2d');tc.fillStyle='#f2e1bd';tc.fillRect(0,0,128,256);for(let y=0;y<256;y+=4){tc.fillStyle=y%8?'#e5d1aa':'#f6e9cc';tc.fillRect(0,y,128,1)}const textile=new T.CanvasTexture(textileCanvas);cloth.map=textile;cloth.needsUpdate=true;for(let side of [-1,1]){let strap=box(.045,.46,.025,leather,side*.12,.39,.19,body);strap.rotation.z=side*.37}for(let i=0;i<9;i++){let a=(i-4)*.24;let o=box(.035,.04,.018,gold,Math.sin(a)*.326,.16,Math.cos(a)*.326,body);o.rotation.y=a;o.rotation.z=Math.PI/4}const cape=new T.Group();cape.position.set(0,.64,-.23);body.add(cape);
 const capeGeo=new T.PlaneGeometry(.72,.82,12,16);const cp=capeGeo.attributes.position;for(let i=0;i<cp.count;i++){let x=cp.getX(i),y=cp.getY(i);cp.setXYZ(i,x*(.83+(.41-y)*.35),y-.39,-.055-.06*Math.cos(x*18)-(.41-y)*.12)}capeGeo.computeVertexNormals();const capeCanvas=document.createElement('canvas');capeCanvas.width=256;capeCanvas.height=256;const cc=capeCanvas.getContext('2d');cc.fillStyle='#a6322b';cc.fillRect(0,0,256,256);for(let x=0;x<256;x+=4){cc.fillStyle=x%8?'#ad3930':'#962c27';cc.fillRect(x,0,1,256)}cc.fillStyle='#d9aa59';for(let x of [12,238])cc.fillRect(x,0,5,256);cc.fillRect(0,226,256,5);cc.fillRect(0,248,256,4);for(let x=12;x<256;x+=28){cc.save();cc.translate(x,239);cc.rotate(Math.PI/4);cc.fillRect(-6,-6,12,12);cc.fillStyle='#8c2d25';cc.fillRect(-3,-3,6,6);cc.restore();cc.fillStyle='#d9aa59'}const capeTexture=new T.CanvasTexture(capeCanvas);capeTexture.colorSpace=T.SRGBColorSpace;const capeMat=new T.MeshStandardMaterial({color:0xffffff,map:capeTexture,roughness:.88,side:T.DoubleSide});mesh(capeGeo,capeMat,0,0,0,cape);let trim=box(.77,.045,.035,gold,0,-.77,-.16,cape);for(let i=0;i<7;i++){let o=box(.046,.046,.025,gold,-.29+i*.097,-.69,-.17,cape);o.rotation.z=Math.PI/4}
 ell(.075,.075,.035,gold,-.22,.57,.23,body);ell(.075,.075,.035,gold,.22,.57,.23,body);
 function limb(x,y,z,len,m,parent){let p=new T.Group();p.position.set(x,y,z);parent.add(p);cyl(.095,.075,len,m,0,-len/2,0,p,16);return p}
@@ -22,8 +40,6 @@ for(let side of [-1,1]){let panel=box(.10,.24,.035,wovenRed,side*.19,.04,.22,bod
 // Sculpted facial planes and textile detailing.
 const cheekMat=mat(0xb67d54),hairRidge=mat(0x392b24);
 for(const side of [-1,1]){
- let cheek=ell(.067,.085,.028,cheekMat,side*.125,-.065,.177,head);cheek.rotation.z=side*.28;
- let jaw=ell(.055,.09,.045,skin2,side*.125,-.145,.13,head);jaw.rotation.z=-side*.28;
  for(let k=0;k<5;k++){let lock=ell(.025,.115,.032,hairRidge,side*(.17+k*.011),.11-k*.024,-.08,head);lock.rotation.z=side*.24;}
  let fore=arms[side<0?0:1][1];for(let k=0;k<4;k++)ell(.018,.043,.021,skin2,(k-1.5)*.031,-.29,.035,fore);
 }
