@@ -1,0 +1,3 @@
+// Continuous scenic ridges and curved grass blades.
+export function mountainGeometry(T){const g=new T.PlaneGeometry(2,2,28,28);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i),r=Math.sqrt(x*x+z*z),edge=Math.max(0,1-r);let h=Math.pow(edge,.72)*(.83+.13*Math.sin(x*13+z*8)+.08*Math.cos(z*19-x*6));p.setY(i,h-.25);}g.computeVertexNormals();return g}
+export function grassGeometry(T){const v=[],idx=[];for(let i=0;i<=5;i++){let t=i/5,w=.48*(1-t)+.015;v.push(-w,t-.5,t*t*.65,w,t-.5,t*t*.65);if(i<5){let k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();return g}
