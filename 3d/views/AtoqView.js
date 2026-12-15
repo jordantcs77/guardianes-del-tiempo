@@ -19,7 +19,15 @@ const faceColors=[];const base=new T.Color(0xc58d62);
 for(let i=0;i<fp.count;i++){const x=fp.getX(i),y=fp.getY(i),z=fp.getZ(i);const front=Math.max(0,z/.193);const cheekTint=Math.exp(-Math.pow((Math.abs(x)-.105)/.065,2)-Math.pow((y+.045)/.075,2))*front;const noseTint=Math.exp(-Math.pow(x/.05,2)-Math.pow((y+.045)/.06,2))*front;const c=base.clone();c.r+=.045*cheekTint+.025*noseTint;c.g-=.022*cheekTint;c.b-=.009*cheekTint;faceColors.push(c.r,c.g,c.b);}
 faceGeo.setAttribute('color',new T.Float32BufferAttribute(faceColors,3));faceMat.color.set(0xffffff);mesh(faceGeo,faceMat,0,0,0,head);
 const hairHighlight=mat(0x392b24),eyeWhite=mat(0xfff4df),iris=mat(0x513523),lip=mat(0x925c48),lid=mat(0xa56e50);
-ell(.211,.143,.199,hair2,0,.151,-.023,head);ell(.193,.207,.095,hair2,0,.045,-.14,head);
+// Continuous hair cap with a shaped hairline and tapered swept locks.
+const hg=new T.SphereGeometry(1,32,24,0,Math.PI*2,0,Math.PI*.69),hp=hg.attributes.position;
+for(let i=0;i<hp.count;i++){let x=hp.getX(i),y=hp.getY(i),z=hp.getZ(i);hp.setXYZ(i,x*.211,y*.205+.085-(z<0?.055*(1-y):0),z*.201-.025);}
+hg.computeVertexNormals();mesh(hg,hair2,0,0,0,head);
+function hairLock(points,width,material){
+ const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));const frames=curve.computeFrenetFrames(12,false),v=[],idx=[];
+ for(let i=0;i<=12;i++){let t=i/12,p=curve.getPointAt(t),w=width*(.28+.72*Math.sin(Math.PI*(.12+.88*t)))*(1-.96*Math.pow(t,5));for(let j=0;j<8;j++){let a=j*Math.PI/4,q=p.clone().addScaledVector(frames.normals[i],Math.cos(a)*w).addScaledVector(frames.binormals[i],Math.sin(a)*w*.48);v.push(q.x,q.y,q.z);if(i<12){let k=i*8+j,l=i*8+(j+1)%8;idx.push(k,l,k+8,l,l+8,k+8);}}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();mesh(g,material,0,0,0,head);
+}
 const facialEyes=[];
 for(let side of [-1,1]){
  const eyeStart=head.children.length;
@@ -31,12 +39,12 @@ for(let side of [-1,1]){
  let upper=ell(.051,.006,.012,hair2,side*.085,.053,.181,head);upper.rotation.z=side*.10;
  facialEyes.push(head.children.slice(eyeStart+2));
  let brow=ell(.052,.012,.014,hair2,side*.085,.088,.178,head);brow.rotation.z=side*.13;
- let lock=ell(.038,.126,.051,hair2,side*.183,.079,.012,head);lock.rotation.z=side*.15;
+ hairLock([[side*.13,.22,-.015],[side*.195,.12,.025],[side*.185,-.075,.015]],.048,hair2);
 }
 ell(.021,.058,.024,skin2,0,-.017,.181,head);ell(.025,.019,.024,skin2,0,-.064,.198,head);
 for(let side of [-1,1])ell(.014,.013,.018,skin2,side*.023,-.075,.201,head);
 ell(.048,.006,.009,lip,0,-.127,.174,head);ell(.035,.008,.009,skin2,0,-.139,.172,head);
-for(let i=0;i<8;i++){let u=(i-3.5)/4;let lock=ell(.043,.10,.055,i%3===0?hairHighlight:hair2,u*.17,.213-Math.abs(u)*.035,.085,head);lock.rotation.z=-.65;lock.rotation.x=-.35;}
+for(let i=0;i<7;i++){let x=(i-3)*.052;hairLock([[x-.035,.255,.025],[x+.025,.218,.145],[x+.055,.125+Math.abs(x)*.12,.188]],.047,i%3===0?hairHighlight:hair2);}
 cyl(.210,.209,.032,red,0,.122,0,head,32);box(.056,.036,.018,gold,0,.122,.211,head);
 head.scale.set(.86,1.00,.92);
 const textileCanvas=document.createElement('canvas');textileCanvas.width=128;textileCanvas.height=256;const tc=textileCanvas.getContext('2d');tc.fillStyle='#f2e1bd';tc.fillRect(0,0,128,256);for(let y=0;y<256;y+=4){tc.fillStyle=y%8?'#e5d1aa':'#f6e9cc';tc.fillRect(0,y,128,1)}const textile=new T.CanvasTexture(textileCanvas);cloth.map=textile;cloth.needsUpdate=true;for(let side of [-1,1]){let strap=box(.045,.46,.025,leather,side*.12,.39,.19,body);strap.rotation.z=side*.37}for(let i=0;i<9;i++){let a=(i-4)*.24;let o=box(.035,.04,.018,gold,Math.sin(a)*.326,.16,Math.cos(a)*.326,body);o.rotation.y=a;o.rotation.z=Math.PI/4}const cape=new T.Group();cape.position.set(0,.64,-.23);body.add(cape);
@@ -54,7 +62,7 @@ for(let side of [-1,1]){let panel=box(.10,.24,.035,wovenRed,side*.19,.04,.22,bod
 // Sculpted facial planes and textile detailing.
 const cheekMat=mat(0xb67d54),hairRidge=mat(0x392b24);
 for(const side of [-1,1]){
- for(let k=0;k<5;k++){let lock=ell(.025,.115,.032,hairRidge,side*(.17+k*.011),.11-k*.024,-.08,head);lock.rotation.z=side*.24;}
+ for(let k=0;k<4;k++){let x=side*(.08+k*.032);hairLock([[x,.22,-.08],[x,.09,-.18],[x*.85,-.13,-.12]],.043,k%2?hair2:hairRidge);}
  let fore=arms[side<0?0:1][1];for(let k=0;k<4;k++)ell(.018,.043,.021,skin2,(k-1.5)*.031,-.29,.035,fore);
 }
 for(let k=0;k<9;k++){let stitch=box(.018,.018,.014,gold,(k-4)*.055,.48,.174,body);stitch.rotation.z=Math.PI/4;}
