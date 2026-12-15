@@ -9,13 +9,16 @@ for(let i=0;i<fp.count;i++){let x=fp.getX(i),y=fp.getY(i),z=fp.getZ(i);let jaw=y
 faceGeo.computeVertexNormals();mesh(faceGeo,skin2,0,0,0,head);
 const hairHighlight=mat(0x392b24),eyeWhite=mat(0xe1d3bf),iris=mat(0x513523),lip=mat(0x925c48),lid=mat(0xa56e50);
 ell(.223,.155,.204,hair2,0,.151,-.023,head);ell(.204,.207,.095,hair2,0,.045,-.14,head);
+const facialEyes=[];
 for(let side of [-1,1]){
+ const eyeStart=head.children.length;
  ell(.036,.066,.035,skin2,side*.209,-.035,-.005,head);
  ell(.018,.036,.015,lid,side*.229,-.035,.011,head);
  let eye=ell(.043,.015,.012,eyeWhite,side*.083,.035,.176,head);eye.rotation.z=side*.10;
  ell(.015,.015,.009,iris,side*.083,.035,.186,head);ell(.007,.011,.005,hair2,side*.083,.035,.194,head);
  ell(.003,.003,.002,eyeWhite,side*.083-.004,.040,.199,head);
  let upper=ell(.046,.007,.012,hair2,side*.083,.047,.178,head);upper.rotation.z=side*.10;
+ facialEyes.push(head.children.slice(eyeStart+2));
  let brow=ell(.048,.009,.014,hair2,side*.083,.083,.178,head);brow.rotation.z=side*.13;
  let lock=ell(.038,.126,.051,hair2,side*.183,.079,.012,head);lock.rotation.z=side*.15;
 }
@@ -44,5 +47,7 @@ for(const side of [-1,1]){
  let fore=arms[side<0?0:1][1];for(let k=0;k<4;k++)ell(.018,.043,.021,skin2,(k-1.5)*.031,-.29,.035,fore);
 }
 for(let k=0;k<9;k++){let stitch=box(.018,.018,.014,gold,(k-4)*.055,.48,.174,body);stitch.rotation.z=Math.PI/4;}
-return {hero,body,skin2,hair2,ell,head,cape,cp,limb,legs,arms};
+const eyeRest=facialEyes.map(group=>group.map(o=>o.scale.y));
+function animateFace(time,attacking){const cycle=time%4.7;const blink=cycle<.15?Math.sin(cycle/.15*Math.PI):0;facialEyes.forEach((group,i)=>group.forEach((o,k)=>{o.scale.y=eyeRest[i][k]*(1-.94*blink)*(attacking?.83:1)}));}
+return {hero,body,skin2,hair2,ell,head,cape,cp,limb,legs,arms,animateFace};
 }
