@@ -1,0 +1,4 @@
+export function createShieldView({T,body,mat,cyl,box,ball,mesh,gold}){
+const shield=new T.Group();body.add(shield);shield.position.set(-.12,.33,-.43);shield.rotation.y=Math.PI;const shieldWood=mat(0x70452b),shieldRim=mat(0x493326),shieldRed=mat(0x96382d);function shieldDisk(r,h,m,z){let o=cyl(r,r,h,m,0,0,z,shield,24);o.rotation.x=Math.PI/2;return o}shieldDisk(.39,.09,shieldRim,0);shieldDisk(.355,.07,shieldWood,.05);shieldDisk(.30,.025,shieldRed,.095);shieldDisk(.095,.065,gold,.13);for(let i=0;i<8;i++){let a=i*Math.PI/4;let o=box(.065,.065,.025,gold,Math.cos(a)*.235,Math.sin(a)*.235,.12,shield);o.rotation.z=a+Math.PI/4;ball(.022,gold,Math.cos(a)*.365,Math.sin(a)*.365,.055,shield)}const shieldGlow=new T.MeshBasicMaterial({color:0xffcc66,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false});const shieldAura=mesh(new T.RingGeometry(.39,.46,40),shieldGlow,0,0,.14,shield);shieldAura.castShadow=false;
+return {shield,shieldGlow,shieldAura};
+}
