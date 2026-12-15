@@ -26,5 +26,5 @@ for(const side of [-1,1]){
  for(let k=0;k<4;k++){let lock=new T.Group();lock.position.set(side*(.35+k*.09),2.34-k*.13,-.18);tuncheVisual.add(lock);tuncheLocks.push(lock);tapered([[0,0,0],[side*.18,-.22,-.12],[side*.23,-.55,-.25]],[.13,.085,.002],maneMat,lock);}
 }
 
-return {tuncheVisual,tuncheLegs,tuncheLocks};
+return {tuncheVisual,tuncheLegs,tuncheLocks,tuncheCloth};
 }
