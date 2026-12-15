@@ -4,7 +4,7 @@ import {animateTuncheArms} from '../views/TuncheAnimation.js?v=1841';
 import {createTuncheView} from '../views/TuncheView.js?v=1841';
 import {createShieldView} from '../views/ShieldView.js?v=1841';
 import {createAtoqView} from '../views/AtoqView.js?v=1900';
-import {createEnemyViews} from '../views/EnemyView.js?v=1841';
+import {createEnemyViews} from '../views/EnemyView.js?v=1910';
 import {isBlocked} from '../models/WorldCollision.js';
 import {JoystickController} from '../controllers/JoystickController.js';
 
